@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Weiter zum ZVG-Portal</title>
+<style>
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f4f6f8;color:#14202b}
+main{max-width:520px;margin:12vh auto;padding:24px}
+button{font:inherit;font-weight:600;padding:14px 22px;border:0;border-radius:10px;background:#1d4f91;color:#fff;width:100%}
+p{margin:0 0 16px}small{color:#5b6875}
+</style>
+</head>
+<body>
+<main>
+  <p id="info">Suche im ZVG-Portal wird geöffnet …</p>
+  <form id="f" method="post" action="https://www.zvg-portal.de/index.php?button=Suchen&amp;all=1" accept-charset="ISO-8859-1">
+    <button type="submit">Weiter zum Portal</button>
+  </form>
+  <p><small>Im Portal dann auf „(Detailansicht)“ tippen. Dort liegen Gutachten und Exposé.</small></p>
+</main>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  const clean = (v, re) => (v && re.test(v) ? v : "");
+  const fields = {
+    ger_name: "-- Alle Amtsgerichte --", order_by: "2",
+    land_abk: clean(q.get("land") || "be", /^[a-z]{2}$/), ger_id: "0",
+    az1: clean(q.get("az1"), /^\d{1,4}$/), az2: "",
+    az3: clean(q.get("az3"), /^\d{1,5}$/), az4: clean(q.get("az4"), /^\d{2,4}$/),
+    art: "", str: "", hnr: "", plz: "", ort: "", ortsteil: "", vtermin: "", btermin: ""
+  };
+  const f = document.getElementById("f");
+  for (const [name, value] of Object.entries(fields)) {
+    const i = document.createElement("input");
+    i.type = "hidden"; i.name = name; i.value = value; f.appendChild(i);
+  }
+  const info = document.getElementById("info");
+  if (fields.az3 && fields.az4) {
+    info.textContent = "Aktenzeichen " + (fields.az1 ? fields.az1 + " " : "") + "K " + fields.az3 + "/" + fields.az4 + ": Suche im ZVG-Portal wird geöffnet …";
+    f.submit();
+  } else {
+    info.textContent = "Kein Aktenzeichen im Link. Mit dem Knopf öffnest du die Berliner Terminliste.";
+  }
+}
+</script>
+</body>
+</html>
